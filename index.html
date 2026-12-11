@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excel-Übung: Tabellen formatieren (Register Start)</title>
+<meta name="claude:search" content="Interaktive Übung zu Excel auf Deutsch: Nachbau des Excel-Menübands im Register Start. Man formatiert eine Umsatzliste für ein Schulfest (Fett, Füllfarbe, Verbinden und zentrieren, Währung, Prozent, Rahmenlinien, Spaltenbreite, Format übertragen) und hakt Aufgaben in einer Liste ab. Ähnlich einer Excel-Schulung im Browser.">
+<style>
+:root{--bg:#fff;--rib:#f3f3f3;--ln:#d4d4d4;--tx:#242424;--mu:#616161;--gr:#107C41;--grl:#e7f4ec;--hd:#f6f7f6;--dk:#2b2b2b;--tbar:#242424;--hov:#e5e5e5;--act:#d2d2d2;--grid:#e0e0e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1f1f;--rib:#292929;--ln:#464646;--tx:#e8e8e8;--mu:#a8a8a8;--gr:#4bbf85;--grl:#173a27;--hd:#262626;--hov:#3a3a3a;--act:#4a4a4a;--grid:#353535}}
+:root[data-theme="dark"]{--bg:#1f1f1f;--rib:#292929;--ln:#464646;--tx:#e8e8e8;--mu:#a8a8a8;--gr:#4bbf85;--grl:#173a27;--hd:#262626;--hov:#3a3a3a;--act:#4a4a4a;--grid:#353535}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Aptos,Calibri,Arial,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-size:12px}
+body{display:flex;flex-direction:column}
+
+/* Titelleiste + Schnellzugriffsleiste + Suchfeld */
+.titlebar{height:36px;background:var(--tbar);color:#f0f0f0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex:none;font-size:12px;user-select:none;gap:12px}
+.tb-l,.tb-r{display:flex;align-items:center;gap:8px;flex:none}
+.xl-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:2px;background:var(--gr);color:#fff;flex:none}
+.qat{display:inline-flex;align-items:center;gap:1px;margin-left:2px}
+.qbtn{background:transparent;border:1px solid transparent;border-radius:3px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:#dcdcdc;cursor:pointer}
+.qbtn:hover{background:rgba(255,255,255,.1)}
+.as-wrap{display:inline-flex;align-items:center;gap:6px;color:#dcdcdc;font-size:11px;margin-left:4px}
+.sw{width:26px;height:13px;border:1px solid #8c8c8c;border-radius:999px;position:relative;display:inline-block;background:transparent}
+.sw::after{content:"";width:9px;height:9px;border-radius:50%;background:#c7c7c7;position:absolute;top:1px;left:2px}
+.doc-title{color:#e6e6e6;font-size:12px;font-weight:500;margin-left:8px}
+.search-box{width:380px;max-width:42vw;height:28px;background:#383838;border:1px solid #525252;color:#d6d6d6;border-radius:5px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:default}
+.av{background:#c239b3;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.win-ctl{color:#ccc;font-size:11px;letter-spacing:10px;margin-left:4px}
+
+/* Registerkartenleiste */
+.tabs{height:28px;background:var(--dk);color:#e6e6e6;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;flex:none;font-size:12px;user-select:none}
+.tabs>div{display:flex;gap:1px;align-items:flex-end}
+.tabs>div:last-child{align-items:center;align-self:center;gap:8px}
+.t{padding:0 10px;height:25px;display:flex;align-items:center;border-radius:4px 4px 0 0;cursor:default;color:#e0e0e0}
+.t:hover:not(.on){background:rgba(255,255,255,.07)}
+.t.on{background:#fff;color:var(--gr);font-weight:600;border-bottom:2px solid var(--gr)}
+:root[data-theme="dark"] .t.on{background:var(--rib);color:var(--gr)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .t.on{background:var(--rib);color:var(--gr)}}
+.pill{border:1px solid #5a5a5a;border-radius:4px;padding:2px 8px;font-size:11px;background:#3a3a3a;color:#e6e6e6;display:inline-flex;align-items:center;gap:5px}
+.pill.g{background:#a8d5ba;border-color:#8ec6a5;color:#1b3b28;font-weight:600}
+
+/* Menüband (Ribbon) */
+.rib{height:120px;background:var(--rib);border-bottom:1px solid var(--ln);display:flex;align-items:stretch;flex:none;overflow-x:auto;overflow-y:hidden;padding:3px 6px 2px;gap:0}
+.grp{display:flex;flex-direction:column;justify-content:space-between;padding:1px 8px 0;border-right:1px solid #dcdcdc;flex:none;height:100%}
+.grp:last-child{border-right:0}
+.grp[data-g="Zwischenablage"]{min-width:130px}
+.grp[data-g="Schriftart"]{min-width:280px}
+.grp[data-g="Ausrichtung"]{min-width:260px}
+.grp[data-g="Zahl"]{min-width:170px}
+.grp[data-g="Formatvorlagen"]{min-width:180px}
+.grp[data-g="Zellen"]{min-width:120px}
+.grp[data-g="Bearbeiten"]{min-width:170px}
+.gc{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;padding-top:0}
+.gl{height:18px;width:100%;display:flex;align-items:flex-end;justify-content:center;padding-top:4px;padding-bottom:1px;font-size:10.5px;color:var(--mu);position:relative;white-space:nowrap;line-height:1;flex:none}
+.gl u{position:absolute;right:0;bottom:1px;text-decoration:none;font-size:8.5px;color:#7a7a7a}
+.col{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px}
+.r{display:flex;align-items:center;gap:2px}
+.b{background:none;border:1px solid transparent;border-radius:2px;min-width:22px;height:22px;padding:0 3px;font-size:11px;color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;white-space:nowrap;line-height:1}
+.b:hover{background:var(--hov);border-color:#c8c8c8}
+.b.on{background:var(--act);border-color:#9a9a9a}
+
+/* Großer vertikaler Einfügen-Hauptbutton & rechte Befehlsreihe */
+.paste-hero{flex-direction:column;height:86px;min-width:54px;padding:4px 4px 2px;gap:2px;justify-content:flex-start;font-size:10.5px;font-weight:500;line-height:1.1}
+.paste-hero .ico-paste-hero{width:34px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.clip-stack{display:flex;flex-direction:column;justify-content:center;gap:1px}
+.clip-row{height:22px;padding:0 4px;justify-content:flex-start;gap:5px;font-size:11px}
+
+/* Dreiergruppe vertikale Ausrichtung in "Ausrichtung" */
+.valign-group{display:inline-flex;align-items:center;justify-content:center;gap:0;margin-right:2px}
+.valign-btn{width:20px;min-width:20px;height:22px;padding:0;border-radius:2px}
+.valign-svg{width:16px;height:16px;display:block;flex:none}
+
+/* Schriftgrößenänderung A↑, A↓ */
+.fsize-btn{width:23px;min-width:23px;height:22px;padding:0;gap:0}
+.fsize-svg{width:16px;height:16px;display:block;flex:none}
+
+/* Große Ribbon-Buttons */
+.bb{flex-direction:column;height:84px;min-width:48px;font-size:10px;gap:3px;justify-content:flex-start;padding-top:4px;line-height:1.12}
+.bb .ico-big{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.g2{display:flex;flex-direction:column;gap:2px}
+.dis{opacity:.45}
+.ac{max-width:102px;white-space:normal;text-align:center;font-size:10px;line-height:1.12}
+.s{height:22px;border:1px solid #c2c2c2;border-radius:2px;background:var(--bg);color:var(--tx);font-size:11px;padding:0 3px}
+.ci{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:11px}
+.cb{width:13px;height:2.5px;margin-top:1px}
+.grp.p{animation:pl 1.6s}
+@keyframes pl{0%,70%{background:rgba(16,124,65,.18)}100%{background:transparent}}
+
+/* Formelzeile */
+.fb{height:26px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:5px;padding:0 8px;flex:none;background:var(--bg)}
+.nm{width:76px;height:20px;border:1px solid var(--ln);padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:11.5px;background:var(--bg);flex:none}
+.fb-cmds{display:inline-flex;align-items:center;gap:2px;flex:none;margin:0 2px}
+.fb-btn{width:20px;height:20px;border:1px solid transparent;border-radius:2px;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:default;padding:0}
+.fb-btn:hover{background:var(--hov);border-color:#c8c8c8}
+.fb-fx{font-style:italic;font-family:"Cambria Math","Times New Roman",serif;font-size:13px;color:var(--mu);padding:0 4px 0 2px;user-select:none;flex:none}
+.fx{flex:1;border:1px solid var(--ln);padding:0 8px;white-space:nowrap;overflow:hidden;height:20px;display:flex;align-items:center;font-size:11.5px;background:var(--bg)}
+
+/* Tabellenblatt & Seitenleiste */
+.mn{flex:1;min-height:0;display:grid;grid-template-columns:1fr 350px}
+.sh{display:flex;flex-direction:column;min-width:0;border-right:2px solid var(--ln)}
+.hint{background:var(--grl);padding:5px 10px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.hint button,.rs{background:var(--bg);border:1px solid var(--gr);color:var(--gr);border-radius:4px;padding:2px 9px;font-weight:600;cursor:pointer}
+.gw{flex:1;overflow:hidden;background:var(--bg)}
+table{border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid var(--grid);height:21px;padding:1px 5px;font-size:11px;white-space:nowrap;overflow:hidden;position:relative}
+th{background:var(--hd);font-weight:400;color:var(--mu);text-align:center;cursor:pointer;border-color:var(--ln)}
+thead th{height:20px}
+tbody th{width:38px}
+td{cursor:cell}
+td.rg{background-color:rgba(16,124,65,.12)}
+td.ac2{outline:2px solid #107C41;outline-offset:-2px;background:var(--bg);z-index:1}
+td.ac2::after{content:"";position:absolute;right:-3px;bottom:-3px;width:6px;height:6px;background:#107C41;border:1px solid #fff}
+td.wr{white-space:normal;line-height:1.15}
+.rz{position:absolute;right:-3px;top:0;width:7px;height:100%;cursor:col-resize;z-index:3}
+.tabst{height:24px;border-top:1px solid var(--ln);background:var(--rib);display:flex;align-items:center;padding:0 12px;gap:12px;flex:none;color:var(--mu)}
+.tabst b{background:var(--bg);color:var(--gr);padding:3px 12px;border-bottom:2px solid var(--gr)}
+.sd{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0;background:var(--hd)}
+.sd h2{font-size:15px}
+.sdh{display:flex;justify-content:space-between;align-items:center}
+.pg{height:6px;background:var(--ln);border-radius:3px}
+.pg i{display:block;height:100%;background:var(--gr);border-radius:3px;width:0;transition:width .3s}
+#tl{list-style:none;display:flex;flex-direction:column;gap:3px}
+#tl li{display:flex;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--ln);border-radius:5px;background:var(--bg);cursor:pointer;line-height:1.25;font-size:12px}
+#tl li.at{border-color:var(--gr);box-shadow:0 0 0 1px var(--gr)}
+#tl li b{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--ln)}
+#tl li.ok b{background:var(--gr);border-color:var(--gr)}
+#tl li.ok b::after{content:"✓";color:#fff;font-size:11px;display:block;text-align:center;line-height:14px}
+#tl li.ok span{color:var(--mu)}
+.inf{margin-top:auto;border-left:4px solid var(--gr);background:var(--bg);border-radius:6px;padding:8px 10px;line-height:1.4}
+.inf h3{font-size:13px;margin-bottom:3px}
+.st{height:22px;background:#262626;color:#dcdcdc;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;flex:none}
+#menu{position:fixed;display:none;background:var(--bg);border:1px solid var(--ln);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.28);padding:4px;z-index:50;min-width:220px}
+#menu.o{display:block}
+#menu button{display:flex;gap:8px;align-items:center;width:100%;padding:5px 8px;border:0;background:none;color:var(--tx);font-size:12px;text-align:left;cursor:pointer;border-radius:4px}
+#menu button:hover{background:var(--grl)}
+.dot{width:14px;height:14px;border:1px solid var(--mu);border-radius:3px}
+body.pt td{cursor:copy}
+@media(max-width:1900px){.h1{display:none}}
+@media(max-width:1700px){.h2{display:none}.fv .bb{white-space:normal;max-width:78px;text-align:center}}
+@media(max-width:1400px){.h3{display:none}}
+</style>
+</head>
+<body>
+<div class="titlebar">
+ <div class="tb-l">
+  <span class="xl-ico" aria-hidden="true">
+   <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5" fill="#107C41"/><path d="M5 4.8L7.4 8L5 11.2H6.7L8.2 9.1L9.7 11.2H11.4L9 8L11.4 4.8H9.7L8.2 6.9L6.7 4.8H5Z" fill="#fff"/></svg>
+  </span>
+  <div class="qat" aria-label="Schnellzugriffsleiste">
+   <button type="button" class="qbtn" title="Speichern" aria-label="Speichern">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 2.5H11.5L13.5 4.5V13.5H3V2.5Z" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 2.5V6H10.5V2.5" stroke="currentColor" stroke-width="1.15"/><rect x="5" y="9" width="6" height="4.5" stroke="currentColor" stroke-width="1.15"/></svg>
+   </button>
+   <button type="button" class="qbtn" title="Rückgängig" aria-label="Rückgängig">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M6 4.5L3 7.5L6 10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 7.5H9.5C11.433 7.5 13 9.067 13 11C13 12.1 12.5 12.8 11.8 13.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+   </button>
+   <button type="button" class="qbtn" title="Wiederholen" aria-label="Wiederholen">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M10 4.5L13 7.5L10 10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 7.5H6.5C4.567 7.5 3 9.067 3 11C3 12.1 3.5 12.8 4.2 13.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+   </button>
+  </div>
+  <span class="as-wrap">Automatisches Speichern <span class="sw"></span></span>
+  <span class="doc-title">Mappe1 - Excel</span>
+ </div>
+ <div class="search-box">
+  <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+  <span>Suchen</span>
+ </div>
+ <div class="tb-r"><span class="av">BS</span><span class="win-ctl">― ▢ ✕</span></div>
+</div>
+
+<div class="tabs">
+ <div><span class="t">Datei</span><span class="t on">Start</span><span class="t">Einfügen</span><span class="t">Zeichnen</span><span class="t">Seitenlayout</span><span class="t">Formeln</span><span class="t">Daten</span><span class="t">Überprüfen</span><span class="t">Ansicht</span><span class="t">Automatisieren</span><span class="t">Hilfe</span><span class="t">Acrobat</span></div>
+ <div><span class="pill"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5V11H6.5L3.5 13.5V11H2.5V3.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Kommentare</span><span class="pill g"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M5 11L11 5M11 5H6M11 5V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> Freigeben</span></div>
+</div>
+
+<div class="rib">
+ <div class="grp" data-g="Zwischenablage"><div class="gc" style="gap:4px;justify-content:flex-start">
+  <button type="button" class="b paste-hero" data-tip="Einfügen|Fügt kopierte oder ausgeschnittene Inhalte in die markierten Zellen ein.">
+   <span class="ico-paste-hero"><svg width="32" height="36" viewBox="0 0 32 36" fill="none"><rect x="4" y="6" width="15" height="22" rx="1.8" fill="#F4C874" stroke="#8A5E1B" stroke-width="1.3"/><rect x="8" y="3" width="7" height="4.5" rx="1" fill="#D8D8D8" stroke="#666" stroke-width="1.15"/><rect x="12" y="13" width="15" height="18" rx="1.4" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.3"/><path d="M15 17H24M15 20.5H24M15 24H21.5M15 27.5H20" stroke="#5B9BD5" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+   <span>Einfügen<br>▾</span>
+  </button>
+  <div class="clip-stack">
+   <button type="button" class="b clip-row" data-tip="Ausschneiden|Entfernt den Inhalt und legt ihn in der Zwischenablage ab.">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="4.2" cy="11.8" r="1.9" stroke="#C43E1C" stroke-width="1.25"/><circle cx="11.8" cy="11.8" r="1.9" stroke="#C43E1C" stroke-width="1.25"/><path d="M5.6 10.3L11.2 3.2M10.4 10.3L4.8 3.2" stroke="#555" stroke-width="1.25" stroke-linecap="round"/></svg>
+    <span>Ausschneiden</span>
+   </button>
+   <button type="button" class="b clip-row" data-tip="Kopieren|Legt eine Kopie der markierten Zellen in der Zwischenablage ab.">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.2" y="4.5" width="7.3" height="9" rx="1" fill="#fff" stroke="#4A6FA5" stroke-width="1.25"/><path d="M3.2 11V2.5H9.8" stroke="#4A6FA5" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Kopieren ▾</span>
+   </button>
+   <button type="button" class="b clip-row" id="xp" data-a="paint" data-tip="Format übertragen (Formatpinsel)|Kopiert nur das Aussehen einer Zelle. Erst die Quelle markieren, dann Pinsel anklicken, dann Zielzelle anklicken.">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="4" y="2" width="8" height="4.2" rx="0.8" fill="#5B9BD5" stroke="#2F5597" stroke-width="1.15"/><path d="M7 6.2H9V10.2H7V6.2Z" fill="#D9D9D9" stroke="#555" stroke-width="1.05"/><path d="M6.4 10.2H9.6L8.8 14H7.2L6.4 10.2Z" fill="#ED7D31" stroke="#9E480E" stroke-width="1.05"/></svg>
+    <span>Format übertragen</span>
+   </button>
+  </div>
+ </div><div class="gl">Zwischenablage<u>↘</u></div></div>
+
+ <div class="grp" data-g="Schriftart"><div class="gc col">
+  <div class="r">
+   <select class="s" id="sf" style="width:124px" title="Schriftart"><option>Aptos Narrow</option><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Courier New</option></select>
+   <select class="s" id="ss" style="width:46px" title="Schriftgrad"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option></select>
+   <button type="button" class="b fsize-btn" data-a="fs" data-v="1" data-tip="Schriftgrad vergrößern|Vergrößert die Schrift in kleinen Schritten." title="Schriftgrad vergrößern">
+    <svg class="fsize-svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.2 12.8L5.6 3.5H6.8L10.2 12.8H8.8L7.9 10.1H4.5L3.6 12.8H2.2ZM4.9 8.9H7.5L6.2 5.1L4.9 8.9Z" fill="currentColor"/><path d="M12.5 8.5V3.5M10.7 5.3L12.5 3.5L14.3 5.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </button>
+   <button type="button" class="b fsize-btn" data-a="fs" data-v="-1" data-tip="Schriftgrad verkleinern|Verkleinert die Schrift in kleinen Schritten." title="Schriftgrad verkleinern">
+    <svg class="fsize-svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.2 12.8L5.6 3.5H6.8L10.2 12.8H8.8L7.9 10.1H4.5L3.6 12.8H2.2ZM4.9 8.9H7.5L6.2 5.1L4.9 8.9Z" fill="currentColor"/><path d="M12.5 3.5V8.5M10.7 6.7L12.5 8.5L14.3 6.7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </button>
+  </div>
+  <div class="r">
+   <button type="button" class="b" id="xb" data-a="b" data-tip="Fett (F)|Macht den Inhalt fett – ideal für Überschriften und Summen."><b>F</b></button>
+   <button type="button" class="b" id="xi" data-a="i" data-tip="Kursiv (K)|Stellt den Inhalt schräg, z. B. für Hinweise."><em>K</em></button>
+   <button type="button" class="b" id="xu" data-a="u" data-tip="Unterstrichen (U)|Zieht eine Linie unter den Inhalt."><u>U</u><span style="font-size:9px">▾</span></button>
+   <button type="button" class="b" data-a="bdm" data-tip="Rahmenlinien|Zeichnet Linien um Zellen, damit Daten klar abgegrenzt sind.">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" stroke="currentColor" stroke-width="1.25"/><path d="M8 2V14M2 8H14" stroke="currentColor" stroke-width="1.15"/></svg>
+    <span style="font-size:9px">▾</span>
+   </button>
+   <button type="button" class="b" data-a="fill" data-tip="Füllfarbe|Färbt den Zellhintergrund, z. B. für Kopfzeilen oder Summenzellen.">
+    <span class="ci"><svg width="13" height="12" viewBox="0 0 16 16" fill="none"><path d="M8.5 2.5L13 7L7.5 12.5L3 8L8.5 2.5Z" fill="#D9D9D9" stroke="currentColor" stroke-width="1.2"/><path d="M6.5 4.5L9.5 7.5" stroke="currentColor" stroke-width="1.2"/></svg><span class="cb" id="fbar" style="background:#ffe699"></span></span>
+   </button>
+   <button type="button" class="b" style="min-width:11px;padding:0;font-size:9px" data-a="fillm" data-tip="Füllfarbe|Mit dem Pfeil wählst du die Farbe aus.">▾</button>
+   <button type="button" class="b" data-a="fc" data-tip="Schriftfarbe|Ändert die Farbe von Text und Zahlen.">
+    <span class="ci"><span style="font-weight:700">A</span><span class="cb" id="cbar" style="background:#c00000"></span></span>
+   </button>
+   <button type="button" class="b" style="min-width:11px;padding:0;font-size:9px" data-a="fcm" data-tip="Schriftfarbe|Mit dem Pfeil wählst du die Farbe aus.">▾</button>
+  </div>
+ </div><div class="gl">Schriftart<u>↘</u></div></div>
+
+ <div class="grp" data-g="Ausrichtung"><div class="gc" style="gap:5px">
+  <div class="col" style="gap:3px">
+   <div class="r">
+    <div class="valign-group" role="group" aria-label="Vertikale Ausrichtung">
+     <button type="button" class="b valign-btn" data-tip="Oben ausrichten|Richtet den Inhalt am oberen Zellrand aus." title="Oben ausrichten">
+      <svg class="valign-svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><line x1="2" y1="2.5" x2="14" y2="2.5" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/><line x1="4.5" y1="5.5" x2="11.5" y2="5.5" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/><line x1="4.5" y1="8.2" x2="9.5" y2="8.2" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/></svg>
+     </button>
+     <button type="button" class="b valign-btn" data-tip="Vertikal zentrieren|Zentriert den Inhalt zwischen oberem und unterem Zellrand." title="Vertikal zentrieren">
+      <svg class="valign-svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><line x1="4.5" y1="5.2" x2="11.5" y2="5.2" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/><line x1="4.5" y1="10.8" x2="9.5" y2="10.8" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/></svg>
+     </button>
+     <button type="button" class="b valign-btn" data-tip="Unten ausrichten|Richtet den Inhalt am unteren Zellrand aus." title="Unten ausrichten">
+      <svg class="valign-svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><line x1="4.5" y1="7.8" x2="9.5" y2="7.8" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/><line x1="4.5" y1="10.5" x2="11.5" y2="10.5" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/><line x1="2" y1="13.5" x2="14" y2="13.5" stroke="currentColor" stroke-width="1.15" shape-rendering="crispEdges"/></svg>
+     </button>
+    </div>
+    <button type="button" class="b" data-tip="Ausrichtung|Dreht den Text, z. B. schräg oder senkrecht." title="Orientierung">
+     <span style="font-size:10px;font-weight:600">ab</span><svg width="8" height="8" viewBox="0 0 10 10" fill="none"><path d="M2 8L8 2M4.5 2H8V5.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-size:9px">▾</span>
+    </button>
+   </div>
+   <div class="r">
+    <button type="button" class="b" data-a="al" data-v="left" data-tip="Linksbündig|Richtet den Inhalt links aus (üblich für Text)." title="Linksbündig">
+     <svg width="13" height="12" viewBox="0 0 14 12" fill="none"><path d="M1 2H13M1 5H9M1 8H13M1 11H9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="b" data-a="al" data-v="center" data-tip="Zentriert|Zentriert den Inhalt (üblich für Überschriften)." title="Zentriert">
+     <svg width="13" height="12" viewBox="0 0 14 12" fill="none"><path d="M1 2H13M3 5H11M1 8H13M3 11H11" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="b" data-a="al" data-v="right" data-tip="Rechtsbündig|Richtet den Inhalt rechts aus (üblich für Zahlen)." title="Rechtsbündig">
+     <svg width="13" height="12" viewBox="0 0 14 12" fill="none"><path d="M1 2H13M5 5H13M1 8H13M5 11H13" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="b" data-tip="Einzug verkleinern|Rückt den Zellinhalt nach links ein." title="Einzug verkleinern">
+     <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 2.5H14M7 6H14M7 9.5H14M2 13H14M5 5.5L2 7.75L5 10V5.5Z" fill="currentColor"/></svg>
+    </button>
+    <button type="button" class="b" data-tip="Einzug vergrößern|Rückt den Zellinhalt nach rechts ein." title="Einzug vergrößern">
+     <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 2.5H14M7 6H14M7 9.5H14M2 13H14M2 5.5L5 7.75L2 10V5.5Z" fill="currentColor"/></svg>
+    </button>
+   </div>
+  </div>
+  <div class="col" style="gap:3px">
+   <button type="button" class="b" id="xw" data-a="wrap" data-tip="Textumbruch|Bricht langen Text innerhalb der Zelle auf mehrere Zeilen um, statt ihn abzuschneiden." style="justify-content:flex-start;padding:0 5px">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 4H14M2 8H11.5C12.88 8 14 9.12 14 10.5C14 11.88 12.88 13 11.5 13H8.5M10.5 11L8.5 13L10.5 15" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Textumbruch</span>
+   </button>
+   <div class="r">
+    <button type="button" class="b" data-a="merge" data-tip="Verbinden und zentrieren|Fasst markierte Zellen zu einer zusammen und zentriert den Inhalt – typisch für Haupttitel." style="justify-content:flex-start;padding:0 5px">
+     <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.25"/><path d="M5 8H11M6.5 6.5L5 8L6.5 9.5M9.5 6.5L11 8L9.5 9.5" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <span>Verbinden und zentrieren</span>
+    </button>
+    <button type="button" class="b" style="min-width:11px;padding:0;font-size:9px" data-a="mergem" data-tip="Verbinden|Weitere Optionen zum Verbinden von Zellen.">▾</button>
+   </div>
+  </div>
+ </div><div class="gl">Ausrichtung<u>↘</u></div></div>
+
+ <div class="grp" data-g="Zahl"><div class="gc col">
+  <select class="s" id="sn" style="width:146px" title="Zahlenformat"><option value="general">Standard</option><option value="number">Zahl</option><option value="currency">Währung</option><option value="percent">Prozent</option></select>
+  <div class="r">
+   <button type="button" class="b" data-a="nf" data-v="currency" data-tip="Buchhaltungszahlenformat|Zeigt Zahlen als Euro-Betrag, z. B. 12,50 €.">
+    <svg width="13" height="12" viewBox="0 0 16 16" fill="none"><ellipse cx="7" cy="5.5" rx="4.5" ry="2" fill="#9CC2E5" stroke="#2F5597" stroke-width="1.15"/><path d="M2.5 5.5V10.5C2.5 11.6 4.5 12.5 7 12.5C9.5 12.5 11.5 11.6 11.5 10.5V5.5" stroke="#2F5597" stroke-width="1.15"/></svg>
+    <span style="font-size:9px">▾</span>
+   </button>
+   <button type="button" class="b" data-a="nf" data-v="percent" data-tip="Prozentformat|Zeigt 0,1 als 10 %. Der gespeicherte Wert bleibt gleich.">%</button>
+   <button type="button" class="b" data-a="nf" data-v="number" data-tip="1000er-Trennzeichen|Zeigt Zahlen mit Tausenderpunkt und zwei Nachkommastellen.">000</button>
+   <button type="button" class="b" data-a="dec" data-v="1" data-tip="Dezimalstelle hinzufügen|Blendet eine Nachkommastelle mehr ein.">.00→</button>
+   <button type="button" class="b" data-a="dec" data-v="-1" data-tip="Dezimalstelle löschen|Blendet eine Nachkommastelle aus (rundet nur die Anzeige).">.00→.0</button>
+  </div>
+ </div><div class="gl">Zahl<u>↘</u></div></div>
+
+ <div class="grp fv" data-g="Formatvorlagen"><div class="gc">
+  <button type="button" class="b bb" data-tip="Bedingte Formatierung|Färbt Zellen automatisch nach Regeln, z. B. alle Werte über 100.">
+   <span class="ico-big"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="20" height="20" rx="2" fill="#fff" stroke="#666" stroke-width="1.25"/><rect x="6" y="6" width="7" height="5" fill="#ED7D31"/><rect x="14" y="6" width="8" height="5" fill="#5B9BD5"/><rect x="6" y="12" width="16" height="4" fill="#70AD47"/><rect x="6" y="17" width="11" height="5" fill="#FFC000"/></svg></span>
+   <span>Bedingte<br>Formatierung ▾</span>
+  </button>
+  <button type="button" class="b bb" data-tip="Als Tabelle formatieren|Wendet ein fertiges Tabellendesign an.">
+   <span class="ico-big"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="5" width="20" height="18" rx="1.5" fill="#fff" stroke="#2F5597" stroke-width="1.25"/><rect x="4" y="5" width="20" height="5" fill="#5B9BD5"/><path d="M4 14H24M4 18.5H24M11 10V23M18 10V23" stroke="#5B9BD5" stroke-width="1.15"/></svg></span>
+   <span>Als Tabelle<br>formatieren ▾</span>
+  </button>
+  <button type="button" class="b bb" data-tip="Zellenformatvorlagen|Fertige Formate für Überschrift, Summe, Hinweis usw.">
+   <span class="ico-big"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="5" width="17" height="17" rx="1.5" fill="#E9EDF4" stroke="#2F5597" stroke-width="1.25"/><rect x="6" y="7" width="13" height="4" fill="#8EA9DB"/><path d="M15 14L23 6L25 8L17 16L14 17L15 14Z" fill="#FFC000" stroke="#7F6000" stroke-width="1.1"/></svg></span>
+   <span>Zellenformat-<br>vorlagen ▾</span>
+  </button>
+ </div><div class="gl">Formatvorlagen</div></div>
+
+ <div class="grp" data-g="Zellen"><div class="gc col" style="gap:1px;align-items:stretch">
+  <button type="button" class="b" style="justify-content:flex-start;height:21px" data-tip="Einfügen|Fügt Zellen, Zeilen oder Spalten ein.">
+   <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="9" height="9" stroke="#2F5597" stroke-width="1.25"/><path d="M12 8V14M9 11H15" stroke="#107C41" stroke-width="1.35" stroke-linecap="round"/></svg>
+   <span>Einfügen ▾</span>
+  </button>
+  <button type="button" class="b" style="justify-content:flex-start;height:21px" data-tip="Löschen|Löscht Zellen, Zeilen oder Spalten.">
+   <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="9" height="9" stroke="#2F5597" stroke-width="1.25"/><path d="M9.5 8.5L13.5 12.5M13.5 8.5L9.5 12.5" stroke="#C00000" stroke-width="1.35" stroke-linecap="round"/></svg>
+   <span>Löschen ▾</span>
+  </button>
+  <button type="button" class="b" style="justify-content:flex-start;height:21px" data-a="fmtm" data-tip="Format|Ändert Zeilenhöhe und Spaltenbreite, z. B. Spaltenbreite automatisch anpassen.">
+   <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" stroke="#2F5597" stroke-width="1.25"/><path d="M4.5 8H11.5M6 6.5L4.5 8L6 9.5M10 6.5L11.5 8L10 9.5" stroke="#2F5597" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <span>Format ▾</span>
+  </button>
+ </div><div class="gl">Zellen</div></div>
+
+ <div class="grp h3" data-g="Bearbeiten"><div class="gc">
+  <div class="g2">
+   <button type="button" class="b" style="height:21px" data-tip="AutoSumme|Addiert markierte Zahlen automatisch.">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M12 3H4.5L9 8L4.5 13H12" stroke="#2F5597" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-size:9px">▾</span>
+   </button>
+   <button type="button" class="b" style="height:21px" data-tip="Füllbereich|Füllt Zellen mit Werten oder Reihen.">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5V12.5M4.5 9L8 12.5L11.5 9" stroke="#2F5597" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-size:9px">▾</span>
+   </button>
+   <button type="button" class="b" style="height:21px" data-tip="Löschen|Löscht Inhalt oder Format.">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 11.5L9.5 4.5L13 8L7.5 13.5H4.5L3 11.5Z" fill="#F4B084" stroke="#833C0C" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 13.5H13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span style="font-size:9px">▾</span>
+   </button>
+  </div>
+  <button type="button" class="b bb" data-tip="Sortieren und Filtern|Ordnet Daten auf- oder absteigend oder blendet Zeilen aus.">
+   <span class="ico-big"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 5V18M3.5 15.5L6 18L8.5 15.5" stroke="#2F5597" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 10.5L13.5 5.5L15.5 10.5M12 9H15M11.5 13.5H15.5L11.5 18.5H15.5" stroke="#2F5597" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+   <span>Sortieren und<br>Filtern ▾</span>
+  </button>
+  <button type="button" class="b bb" data-tip="Suchen und Auswählen|Sucht Text oder Werte im Tabellenblatt.">
+   <span class="ico-big"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5" stroke="#2F5597" stroke-width="1.35"/><path d="M14.8 14.8L19.5 19.5" stroke="#2F5597" stroke-width="1.45" stroke-linecap="round"/></svg></span>
+   <span>Suchen und<br>Auswählen ▾</span>
+  </button>
+ </div><div class="gl">Bearbeiten</div></div>
+
+ <div class="grp h2" data-g="Vertraulichkeit"><div class="gc"><button type="button" class="b bb dis"><span class="ico-big"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3L5 6V11.5C5 16.2 8 20.1 12 21.5C16 20.1 19 16.2 19 11.5V6L12 3Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg></span><span>Vertraulichkeit ▾</span></button></div><div class="gl">Vertraulichkeit</div></div>
+ <div class="grp h2" data-g="Add-Ins"><div class="gc"><button type="button" class="b bb" data-tip="Add-Ins|Erweiterungen für Excel."><span class="ico-big"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" fill="#ED7D31" stroke="#833C0C" stroke-width="1.2"/><rect x="13" y="4" width="7" height="7" rx="1" fill="#5B9BD5" stroke="#2F5597" stroke-width="1.2"/><rect x="4" y="13" width="7" height="7" rx="1" fill="#70AD47" stroke="#375623" stroke-width="1.2"/><rect x="13" y="13" width="7" height="7" rx="1" fill="#FFC000" stroke="#7F6000" stroke-width="1.2"/></svg></span><span>Add-Ins</span></button></div><div class="gl">Add-Ins</div></div>
+ <div class="grp h1" data-g="Adobe Acrobat"><div class="gc">
+  <button type="button" class="b bb ac" data-tip="Adobe Acrobat|Erstellt eine PDF-Datei und teilt einen Link."><span class="ico-big"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="12" height="16" rx="1.5" fill="#fff" stroke="#C00000" stroke-width="1.3"/><path d="M7.5 14C9.5 10 11.5 8 13.5 14" stroke="#C00000" stroke-width="1.25" stroke-linecap="round"/><circle cx="17.5" cy="17.5" r="3.5" fill="#fff" stroke="#2F5597" stroke-width="1.3"/></svg></span><span>Erstellen von PDF-Dateien und Freigeben von Links</span></button>
+  <button type="button" class="b bb ac" data-tip="Adobe Acrobat|Erstellt eine PDF-Datei und sendet sie über Outlook."><span class="ico-big"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="11" height="15" rx="1.5" fill="#fff" stroke="#C00000" stroke-width="1.3"/><rect x="11" y="11" width="10" height="8" rx="1.5" fill="#0078D4" stroke="#005A9E" stroke-width="1.2"/><path d="M11.5 12L16 15.5L20.5 12" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></span><span>Erstellen von PDF-Dateien und Freigeben der Dateien über Outlook</span></button>
+ </div><div class="gl">Adobe Acrobat</div></div>
+</div>
+
+<div class="fb">
+ <div class="nm" id="nm">A1</div>
+ <div class="fb-cmds" aria-hidden="true">
+  <span class="fb-btn" title="Abbrechen"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="#A0A0A0" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+  <span class="fb-btn" title="Bestätigen"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#A0A0A0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+ </div>
+ <span class="fb-fx" aria-hidden="true">fx</span>
+ <div class="fx" id="fc2"></div>
+</div>
+
+<div class="mn">
+ <div class="sh">
+  <div class="hint"><span><b style="color:var(--gr)">Ausprobieren:</b> Zellen anklicken oder ziehen, dann oben ein Werkzeug wählen.</span><button id="rs">↺ Zurücksetzen</button></div>
+  <div class="gw"><table id="tb"></table></div>
+  <div class="tabst"><span>‹ ›</span><b>Tabelle1</b><span>＋</span></div>
+ </div>
+ <aside class="sd">
+  <div class="sdh"><h2>Aufgaben</h2><span id="pc" style="color:var(--mu)"></span></div>
+  <div class="pg"><i id="pg"></i></div>
+  <ol id="tl"></ol>
+  <div class="inf"><h3 id="it">Los geht’s</h3><div id="id">Klicke eine Aufgabe an: Der Bereich wird markiert und die passende Gruppe im Menüband leuchtet kurz auf. Jedes Werkzeug erklärt sich beim Anklicken.</div></div>
+ </aside>
+</div>
+
+<div class="st"><span>Bereit &nbsp;|&nbsp; Tipp: Doppelklick auf die Trennlinie zwischen zwei Spaltenköpfen passt die Spaltenbreite an.</span><span>100 %</span></div>
+<div id="menu"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=12,C=5,LT='ABCDE',W0=[120,72,82,82,96],FS=[8,9,10,11,12,14,16,18,20,24];
+const D=[["Umsatzliste Schulfest"],["Artikel","Verkauft","Einzelpreis","Rabattanteil im Verkauf","Gesamtumsatz"],["Waffeln",48,2.5,0.1,108],["Apfelsaft",62,1.8,0.05,106.02],["Brezen",35,2.2,0,77],["Kuchen",20,3,0.2,48],["Summe",165,"","",339.02]];
+const PK=['nf','dec','b','i','u','ff','fs','al','wrap','bd','bg','fc'];
+const FILLS=[['Gelb','#ffe699'],['Hellgrün','#c6e0b4'],['Hellblau','#bdd7ee'],['Orange','#f8cbad'],['Hellgrau','#d9d9d9'],['Keine Füllung','']];
+const FCS=[['Rot','#c00000'],['Grün','#107c41'],['Blau','#0563c1'],['Automatisch','']];
+let cells,sel,anc,drag,painter,widths,flags,at=-1,fin=0,lastFill='#ffe699',lastFc='#c00000';
+
+function init(){
+ cells=[...Array(R)].map((_,r)=>[...Array(C)].map((_,c)=>({v:(D[r]||[])[c]??"",nf:'general',dec:null,b:0,i:0,u:0,ff:'Aptos Narrow',fs:11,al:'',wrap:0,bd:0,bg:'',fc:'',span:1,hid:0})));
+ sel={r:0,c:0};anc={r:0,c:0};painter=null;widths=[...W0];flags={fit:0};at=-1;fin=0;
+ document.body.classList.remove('pt');$('#xp').classList.remove('on');
+}
+const rawDec=v=>{const s=String(v);return s.includes('.')?s.split('.')[1].length:0};
+const dc=k=>k.dec!=null?k.dec:k.nf=='currency'?2:k.nf=='percent'?0:rawDec(k.v);
+function fmt(k){if(k.v==="")return"";const n=Number(k.v);if(isNaN(n))return String(k.v);const d=dc(k),o={minimumFractionDigits:d,maximumFractionDigits:d};
+ if(k.nf=='percent')return(n*100).toLocaleString('de-DE',o)+' %';const s=n.toLocaleString('de-DE',o);return k.nf=='currency'?s+' €':s}
+const bd=()=>({r1:Math.min(sel.r,anc.r),r2:Math.max(sel.r,anc.r),c1:Math.min(sel.c,anc.c),c2:Math.max(sel.c,anc.c)});
+const each=f=>{const b=bd();for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++)f(cells[r][c],r,c)};
+const rname=(r1,c1,r2,c2)=>LT[c1]+(r1+1)+(r1==r2&&c1==c2?'':':'+LT[c2]+(r2+1));
+
+function render(){
+ const tb=$('#tb'),b=bd();
+ tb.innerHTML='<colgroup><col style="width:38px">'+widths.map(w=>`<col style="width:${w}px">`).join('')+'</colgroup><thead><tr><th></th>'+[...LT].map((l,i)=>`<th data-hc="${i}">${l}<div class="rz" data-c="${i}"></div></th>`).join('')+'</tr></thead><tbody></tbody>';
+ tb.style.width=(38+widths.reduce((a,w)=>a+w,0))+'px';
+ for(let r=0;r<R;r++){
+  const tr=document.createElement('tr');tr.innerHTML=`<th data-hr="${r}">${r+1}</th>`;
+  for(let c=0;c<C;c++){
+   const k=cells[r][c];if(k.hid)continue;
+   const td=document.createElement('td'),s=td.style,num=k.v!==""&&!isNaN(Number(k.v));
+   if(k.span>1)td.colSpan=k.span;
+   td.textContent=fmt(k);
+   if(k.b)s.fontWeight=700;if(k.i)s.fontStyle='italic';if(k.u)s.textDecoration='underline';
+   s.fontFamily=`'${k.ff}',Calibri,sans-serif`;s.fontSize=k.fs+'px';
+   s.textAlign=k.al||(num?'right':'left');
+   if(k.bg)s.background=k.bg;if(k.fc)s.color=k.fc;if(k.bd)s.border='1px solid var(--mu)';
+   if(k.wrap)td.classList.add('wr');
+   if(k.v!==""&&!num&&!k.wrap&&k.span==1&&c<C-1&&cells[r][c+1].v==="")s.overflow='visible';
+   if(r==anc.r&&c==anc.c)td.classList.add('ac2');
+   else if(r>=b.r1&&r<=b.r2&&c>=b.c1&&c<=b.c2)td.classList.add('rg');
+   td.onmousedown=()=>{
+    if(painter){PK.forEach(p=>k[p]=painter[p]);painter=null;document.body.classList.remove('pt');$('#xp').classList.remove('on');render();return}
+    drag=1;anc={r,c};sel={r,c};render()};
+   td.onmouseenter=()=>{if(drag){sel={r,c};render()}};
+   tr.append(td);
+  }
+  tb.tBodies[0].append(tr);
+ }
+ const k=cells[anc.r][anc.c];
+ $('#nm').textContent=rname(b.r1,b.c1,b.r2,b.c2);$('#fc2').textContent=k.v;
+ ['b','i','u'].forEach(x=>$('#x'+x).classList.toggle('on',!!k[x]));$('#xw').classList.toggle('on',!!k.wrap);
+ $('#sf').value=k.ff;$('#ss').value=k.fs;$('#sn').value=k.nf;
+ check();
+}
+
+const rg=(r1,c1,r2,c2,f)=>{for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(!f(cells[r][c]))return false;return true};
+const T=[
+ {t:'Titel über A1:E1 verbinden und zentrieren',r:[0,0,0,4],g:['Ausrichtung'],h:'Start › Ausrichtung › Verbinden und zentrieren',ok:()=>cells[0][0].span==5&&cells[0][0].al=='center'},
+ {t:'Titel fett und Schriftgrad 14',r:[0,0,0,0],g:['Schriftart'],h:'Start › Schriftart › F und Schriftgrad-Feld',ok:()=>cells[0][0].b&&cells[0][0].fs>=14},
+ {t:'Kopfzeile fett, zentriert und mit Füllfarbe',r:[1,0,1,4],g:['Schriftart','Ausrichtung'],h:'Start › Schriftart › F und Füllfarbe; Ausrichtung › Zentriert',ok:()=>rg(1,0,1,4,k=>k.b&&k.bg&&k.al=='center')},
+ {t:'Summenzelle E7 fett formatieren und mit einer Füllfarbe hervorheben',r:[6,4,6,4],g:['Schriftart'],h:'Start › Schriftart › F und Füllfarbe in E7',ok:()=>cells[6][4].b&&cells[6][4].bg},
+ {t:'Textumbruch in D2 einschalten',r:[1,3,1,3],g:['Ausrichtung'],h:'Start › Ausrichtung › Textumbruch',ok:()=>cells[1][3].wrap},
+ {t:'Einzelpreise C3:C6 als Währung (€)',r:[2,2,5,2],g:['Zahl'],h:'Start › Zahl › Währung (Feld oder Euro-Symbol)',ok:()=>rg(2,2,5,2,k=>k.nf=='currency')},
+ {t:'Gesamtumsatz E3:E7 als Währung (€)',r:[2,4,6,4],g:['Zahl'],h:'Start › Zahl › Währung',ok:()=>rg(2,4,6,4,k=>k.nf=='currency')},
+ {t:'Rabatt D3:D6 als Prozent anzeigen',r:[2,3,5,3],g:['Zahl'],h:'Start › Zahl › %-Symbol',ok:()=>rg(2,3,5,3,k=>k.nf=='percent')},
+ {t:'Tabelle A2:E7 mit Rahmenlinien versehen',r:[1,0,6,4],g:['Schriftart'],h:'Start › Schriftart › Rahmenlinien › Alle Rahmenlinien',ok:()=>rg(1,0,6,4,k=>k.bd)},
+ {t:'Spaltenbreite automatisch anpassen',r:[1,0,1,4],g:['Zellen'],h:'Start › Zellen › Format › Spaltenbreite automatisch anpassen (oder Doppelklick auf die Trennlinie im Spaltenkopf)',ok:()=>flags.fit}
+];
+function check(){
+ let n=0;T.forEach((t,i)=>{const d=!!t.ok();n+=d;const li=$('#tl').children[i];li.classList.toggle('ok',d);li.classList.toggle('at',i==at)});
+ $('#pg').style.width=n/T.length*100+'%';$('#pc').textContent=n+' von '+T.length+' erledigt';
+ if(n==T.length&&!fin){fin=1;$('#it').textContent='Geschafft!';$('#id').textContent='Alle Aufgaben sind gelöst. Mit „Zurücksetzen“ startest du neu.'}
+}
+function pulse(gs){$$('.grp').forEach(g=>{g.classList.remove('p');if(gs.includes(g.dataset.g)){void g.offsetWidth;g.classList.add('p')}})}
+T.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML=`<b></b><span>${t.t}</span>`;
+ li.onclick=()=>{const[r1,c1,r2,c2]=t.r;anc={r:r1,c:c1};sel={r:r2,c:c2};at=i;
+  $('#it').textContent='Aufgabe '+(i+1);$('#id').innerHTML=`<b>Wo?</b> ${t.h}<br>Markiert ist <b>${rname(r1,c1,r2,c2)}</b>.`;pulse(t.g);render()};
+ $('#tl').append(li)});
+
+function menu(a,items){const m=$('#menu');m.innerHTML='';
+ items.forEach(([l,f,col])=>{const b=document.createElement('button');b.innerHTML=(col!==undefined?`<span class="dot" style="background:${col||'transparent'}"></span>`:'')+l;b.onclick=()=>{f();render()};m.append(b)});
+ const q=a.getBoundingClientRect();m.style.top=q.bottom+2+'px';m.style.left=Math.min(q.left,innerWidth-240)+'px';m.classList.add('o')}
+function fit(c1,c2){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';document.body.append(m);
+ for(let c=c1;c<=c2;c++){let w=40;for(let r=0;r<R;r++){const k=cells[r][c];if(k.span>1)continue;m.style.font=`${k.i?'italic ':''}${k.b?700:400} ${k.fs}px '${k.ff}',Calibri,sans-serif`;m.textContent=fmt(k);w=Math.max(w,m.offsetWidth+16)}widths[c]=w}
+ m.remove();flags.fit=1}
+function merge(){const b=bd(),k0=cells[anc.r][anc.c];
+ if(k0.span>1){for(let c=anc.c+1;c<anc.c+k0.span;c++)cells[anc.r][c].hid=0;k0.span=1;return}
+ if(b.c2>b.c1){for(let r=b.r1;r<=b.r2;r++){const k=cells[r][b.c1];k.span=b.c2-b.c1+1;k.al='center';for(let c=b.c1+1;c<=b.c2;c++)cells[r][c].hid=1}anc={r:b.r1,c:b.c1};sel={r:b.r2,c:b.c1}}}
+const stepFs=(f,d)=>d>0?(FS.find(s=>s>f)||f):([...FS].reverse().find(s=>s<f)||f);
+
+function A(b){const k=b.dataset.a,v=b.dataset.v,cur=cells[anc.r][anc.c];
+ if(k=='paint'){painter={...cur};b.classList.add('on');document.body.classList.add('pt');return}
+ if(k=='b'||k=='i'||k=='u'){const n=cur[k]?0:1;each(x=>x[k]=n)}
+ else if(k=='fs')each(x=>x.fs=stepFs(x.fs,+v));
+ else if(k=='fill')each(x=>x.bg=lastFill);
+ else if(k=='fc')each(x=>x.fc=lastFc);
+ else if(k=='fillm')return menu(b,FILLS.map(([l,c])=>[l,()=>{if(c){lastFill=c;$('#fbar').style.background=c}each(x=>x.bg=c)},c]));
+ else if(k=='fcm')return menu(b,FCS.map(([l,c])=>[l,()=>{if(c){lastFc=c;$('#cbar').style.background=c}each(x=>x.fc=c)},c]));
+ else if(k=='bdm')return menu(b,[['Alle Rahmenlinien',()=>each(x=>x.bd=1)],['Kein Rahmen',()=>each(x=>x.bd=0)]]);
+ else if(k=='al')each(x=>x.al=v);
+ else if(k=='wrap'){const n=cur.wrap?0:1;each(x=>x.wrap=n)}
+ else if(k=='merge')merge();
+ else if(k=='mergem')return menu(b,[['Verbinden und zentrieren',merge],['Zellverbund aufheben',()=>{if(cur.span>1)merge()}]]);
+ else if(k=='nf')each(x=>{x.nf=v;x.dec=v=='number'?2:null});
+ else if(k=='dec')each(x=>x.dec=Math.max(0,Math.min(6,dc(x)+ +v)));
+ else if(k=='fmtm')return menu(b,[['Spaltenbreite automatisch anpassen',()=>{const q=bd();fit(q.c1,q.c2)}]]);
+ render()}
+
+document.addEventListener('click',e=>{
+ $('#menu').classList.remove('o');
+ const t=e.target.closest('[data-tip]');
+ if(t){const[a,d]=t.dataset.tip.split('|'),g=t.closest('.grp');$('#it').textContent=a;$('#id').innerHTML=`<b>Wo?</b> Start › ${g?g.dataset.g:''}<br>${d}`}
+ const b=e.target.closest('[data-a]');if(b&&!e.target.closest('#menu'))A(b);
+ const hc=e.target.closest('[data-hc]');if(hc&&!e.target.closest('.rz')){const c=+hc.dataset.hc;anc={r:0,c};sel={r:R-1,c};render()}
+ const hr=e.target.closest('[data-hr]');if(hr){const r=+hr.dataset.hr;anc={r,c:0};sel={r,c:C-1};render()}
+});
+document.addEventListener('dblclick',e=>{const z=e.target.closest('.rz');if(z){fit(+z.dataset.c,+z.dataset.c);render()}});
+document.addEventListener('mouseup',()=>drag=0);
+$('#sf').onchange=e=>{each(x=>x.ff=e.target.value);render()};
+$('#ss').onchange=e=>{each(x=>x.fs=+e.target.value);render()};
+$('#sn').onchange=e=>{each(x=>{x.nf=e.target.value;x.dec=x.nf=='number'?2:null});render()};
+$('#rs').onclick=()=>{init();$('#it').textContent='Los geht’s';$('#id').textContent='Klicke eine Aufgabe an: Der Bereich wird markiert und die passende Gruppe im Menüband leuchtet kurz auf.';render()};
+init();render();
+</script>
+</body>
+</html>
